@@ -1,0 +1,131 @@
+---
+title: "Project Part 1"
+author: "Trevor Melo, Bennett Mislock, Connor Liu" 
+fontsize: 12pt
+geometry: margin=1in
+urlcolor: black
+output: pdf_document
+header-includes:
+- \usepackage{setspace}
+- \onehalfspacing
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, highlight=FALSE)
+```
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE, results=FALSE}
+library(tidyverse)
+nba_data <- read.csv("data/final_project_data.csv")
+as_tibble(nba_data)
+```
+
+### Repository Link: https://github.com/UVA-STAT3080/project-thestatsguys
+
+## Introduction
+
+America vs the World is a popular narrative that's been used over time to discuss a wide variety of topics. Recently, professional sports is the topic of discussion. National Basketball Association (NBA) commissioner Adam Silver acknowledged this narrative in a recent ESPN article. Silver notes the ‘strong interest’ in international competitions as driving the league's motivation for an All-Star-style game in which players represent their home countries (ESPN, 2025). Additionally, some of the league's stars have voiced their interest in an US vs World competition (Reynolds, 2025). One factor for this increased interest in international discourse could be the self pride players and fans have in how they represent their home countries on the international basketball stage. In this project we will seek to answer the question: who produces better basketball players, the US or the world?
+
+The first step to answer this question is to define what constitutes a ‘better’ basketball player. In debate, many things may be cited: championships, points, the eye-test, etc. However, only certain factors can be quantified in a manner that would support a statistical analysis. This eliminates any ‘untangibles’ that might be important but can’t necessarily be measured. Ultimately, the goal of any competition, including basketball, should be to win the game. Analyzing which basketball statistics are the most important to winning requires its own extensive analysis. A sports analytics firm, Statathlon, conducted a regression analysis to determine the most valuable factors to winning and identified four: effective field goal percentage, turnover rate, offensive rebound rate, and free throw rate (Kotzias, 2018). The model used in this study assigned weighted importance for each variable and identified effective field goal percentage and turnover rate as the two most important variables. Using Statathlon’s analysis we can adapt these factors to help us answer our own question of interest.
+
+First, we will use regular field goal percentage instead of the effective rate due to its simplicity and ease to interpret in the broader basketball context. Field goal percentage is the percent of a player’s shots that are successful. Secondly, we will analyze a player’s turnover rate: the rate of their possessions in which they turn the ball over. Lastly, based upon our own experience with basketball discourse, we felt that recording points scored per game would be another good benchmark of player comparison. Because the objective of the game is to score more than the other team, how much a player scores per game is a good measure of their contributions to winning the game. So, we decided to also consider points per game in our analysis.
+
+Thus, based upon previous research and general basketball context, we settled on three primary research questions to guide our analysis.
+
+-   Do international NBA players have a higher field goal percentage than their US-born counterparts?
+
+-   Do international NBA players have a lower turnover percentage than their US-born counterparts?
+
+-   Do international NBA players score more points per game than their US-born counterparts?
+
+## Data Summary
+
+We collected our data from two primary sources: Basketball reference and the official NBA website. Basketball reference has verified information and is a product of full time employees, and is a well known and reputable site in the NBA community. We chose this website as our main source because of its widespread use and easy ability to export the data. This site has numerous data tables containing information about each NBA player. Our main data set was two tables containing the statistics of every player from the 24-25 season, and we used another table containing different “advanced” statistics for every player from the 24-25 season. We used the 24-25 season data as it was the most recent full season. The NBA website is the official site for the National Basketball Association, and also has plenty of stats about players and teams. We used a data set containing the name of every international player at the beginning of the 2023-24 season. There is no substantial concern that our data is inaccurate because each of our sites are reputable, and the data can be verified using other sites. We exported the data we found on basketball reference into an excel spreadsheet, and transferred the data from the spreadsheet into R. The data represents the population of all players in the NBA, and the data is collected during each game of the NBA season. The data was not substantially modified after collection, we deleted some statistics we did not think were particularly of note, and we added the nationality of each American born player to our spreadsheet. Our spreadsheet contains each NBA player, their nationality (foreign born or not), and key stats about each player’s performance. Our questions of interest regard stats that are generally used to determine how good players are: field goal percentage, points per game, and box plus minus. One concern of our data is that the data from the NBA website was from before the season started and it was one year before the most recent season's stats we used, so some “international players” did not appear in the NBA reference tables, because they didn't play in the 2024-25 season. However, we manually added the new international players for the 24-25 season to the data set, using data from the 2024 NBA draft to account for the new international players that were not in the original NBA article.
+
+## Data Dictionary
+
+| **Variable Name** | **Abbreviated Name** | **Description** |
+|:-----------------:|:-----------------:|:--------------------------------:|
+| Player | Player | The name of the player for which the observation's statistics are recorded |
+| International | International | A TRUE/FALSE value indicating whether or not the player is listed as international born according to the NBA |
+| Turnover Rate | TOV. | The amount of turnovers committed by the player per 100 possessions |
+| Box Plus / Minus | BPM | The average margin of scoring per game while the player is on the court. ((Team Points - Opponents Points)/Games) |
+| Field Goal Percentage | FG. | The field goal percentage of the player. The amount of shots made / shots taken |
+| Points | PTS | The average amount of points scored by the player per game |
+
+\newpage
+
+## Data Exploration
+
+### Loading Data & Splitting International vs US
+
+```{r results=FALSE}
+us_born <- filter(nba_data, International == FALSE) %>% drop_na()
+non_us <- filter(nba_data, International == TRUE) %>% drop_na()
+```
+
+### Field Goal Percentage
+
+```{r, echo=FALSE}
+FG.Summary <- list(us_born = summary(us_born$FG.),non_us = summary(non_us$FG.))
+FG.Summary
+ggplot(nba_data,aes(x=International, y=FG.)) + geom_boxplot() +theme_minimal() + labs(y="Field Goal Percentage")
+```
+
+### Turnover Rate
+
+```{r, echo=FALSE}
+TOV.Summary <- list(us_born = summary(us_born$TOV.),non_us = summary(non_us$TOV.))
+TOV.SD <- c(sd(us_born$TOV.),sd(non_us$TOV.))
+names(TOV.SD) <- c("us_born_sd","non_us_sd")
+TOV.Summary
+TOV.SD
+ggplot(nba_data,aes(x=International, y=TOV.)) + geom_boxplot() + theme_minimal() + labs(y="Turnover Rate")
+```
+
+### Points
+
+```{r, echo=FALSE}
+PTS.Summary <- list(us_born = summary(us_born$PTS),non_us = summary(non_us$PTS))
+PTS.Summary
+ggplot(nba_data,aes(x=International, y=PTS)) + geom_boxplot() + theme_minimal() + labs(y="Points per Game")
+```
+
+## Conclusion
+
+Based on the exploratory data analysis of the 2024-25 season data, initial conclusions can be drawn. On average, international players show a marginal advantage in field goal percentages when compared to U.S. players. However, the difference is too small to conclude that the average international NBA player has a higher field goal percentage than his US-born counterpart, as both medians fall within the interquartile range of the other population. Notably, U.S. players have more outlier statistics compared to international players in terms of field goal percentages, which may be a result of the larger population size.
+
+A similar conclusion can be drawn based on turnover rates when comparing U.S. born players and international players. While international players have a slightly higher turnover rate when compared to U.S. born players, the difference is too small to be statistically significant. One interesting observation is the fact that international players have fewer outliers compared to their U.S. counterparts, and these outliers are on average closer to the mean compared to U.S. players (which is also supported by the smaller standard deviation statistic). In particular, a U.S. born player named Daishen Nix has a turnover rate of 68%, which far exceeds the turnover rate of other players.
+
+As for the third primary research question, international players recorded a higher median points per game compared to U.S. players, which implies that, on average, international players had a more positive impact on their teams' scores. Nevertheless, both points medians fall within the interquartile range of the other population. This suggests that while international players tend to have a more positive impact on their team's scores, the difference is not significant enough to imply causality. An interesting observation is that there are many U.S. players who qualify as outliers when observing the box plots. One possible explanation is the smaller interquartile range due to the large population size, which reduces the "maximum" ceiling for non-outlier observations. Another interesting note on points per game is that the four highest point per game scorers are international, potentially showing that the upper level international talent may be better than the best of the US born players.
+
+In conclusion, the exploratory analysis provides initial descriptive answers to our three primary research questions. The data suggests that, while U.S. players and international players have differences in field goal percentages, turnover rates, and points per game statistics, these observed differences are small, and based on visual inspection of the boxplots and summary statistics alone, the distributions for each statistic appear to overlap substantially. Therefore, we cannot conclude that these differences are statistically significant, as they may simply be due to random variations within the population rather than a true underlying difference in player quality. To definitively answer the question of whether the international players in the NBA are better compared to their U.S. counterparts, we may need to employ statistical inference, such as hypothesis testing, to determine the significance of these observations in Part 2.
+
+\newpage
+
+### Data Appendix
+
+```{r}
+appendix <- nba_data[1:20,]
+appendix
+```
+
+\newpage
+
+## References
+
+### Introduction
+
+Kotzias, K. (2018, March 9). The Four Factors of Basketball as a Measure of Success - Statathlon. Statathlon: Intelligence as a Service. https://statathlon.com/four-factors-basketball-success/
+
+NBA discussing new international format for All-Star Game - ESPN. (2025, April 29). ESPN.com; ESPN. https://www.espn.com/nba/story/\_/id/44916403/nba-discussing-new-international-format-all-star-game
+
+Reynolds, T. (2025, October 13). The idea of a US vs. The World All-Star game excites many. AP News. https://apnews.com/article/nba-all-star-game-83b6e8f901288ad571a8f5823b908230
+
+### Data
+
+Basketball Reference. (2024). *2024-25 NBA Player Stats: Per Game \| Basketball-Reference.com*. Basketball-Reference.com. https://www.basketball-reference.com/leagues/NBA_2025_per_game.html
+
+NBA. (2023, October 24). *NBA rosters feature record 125 international players from 40 countries*. NBA.com. https://www.nba.com/news/nba-international-players-2023-24
+
+ESPN. (2024). \*NBA Draft 2024. ESPN.com. https://www.espn.com/nba/draft/rounds/\_/round/2?season=2024

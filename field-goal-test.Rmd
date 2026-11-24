@@ -1,0 +1,78 @@
+---
+title: "Project Part 2"
+author: "Trevor Melo, Bennett Mislock, Connor Liu" 
+fontsize: 12pt
+geometry: margin=1in
+urlcolor: black
+output: pdf_document
+header-includes:
+- \usepackage{setspace}
+- \onehalfspacing
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, highlight=FALSE)
+```
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE, results=FALSE}
+library(tidyverse)
+library(gridExtra)
+nba_data <- read.csv("data/final_project_data.csv")
+as_tibble(nba_data)
+us_born <- filter(nba_data, International == FALSE) %>% drop_na()
+non_us <- filter(nba_data, International == TRUE) %>% drop_na()
+```
+
+### Repository Link: https://github.com/UVA-STAT3080/project-thestatsguys
+
+## Introduction
+
+For our project we are researching whether American born players or international players perform better in the National Basketball Association. There are many different metrics that could be used to determine whether one player is “better” than another, but we decided to use a few key metrics to measure the performance of NBA players. We decided to use field goal percentage, turnover rate, and points per game as our dependent variables. Our data was compiled from basketball reference, a reputable website containing our relevant statistics, and the NBA website, which provided us with information about the NBA players’ nationalities. We decided to use the data from all players who played in the 2024-25 NBA season, as it is the most recent, complete season. We performed exploratory data analysis by looking at different box plots for our test statistics, and came to a few key conclusions. First, international players show a marginal advantage in field goal percentages when compared to U.S. players, however, the difference is too small to conclude that the average international player has a higher field goal percentage than his US-born counterpart. Second, we determined that while international players have a slightly higher turnover rate when compared to U.S. born players, the difference is too small to be statistically significant. Finally, international players recorded a higher median points per game compared to U.S. players, however, both points’ medians fall within the interquartile range of the other population, meaning the difference is still relatively small. The exploratory data analysis provided some initial insights, however, most differences in the box plots were too small to be statistically significant. After doing EDA, we decided upon one primary research question:
+
+\- Do international NBA players have a higher field goal percentage than their US-born counterparts?
+
+Field goal percentage is one of the most important metrics in determining how valuable a player is, and the assumptions for the hypothesis test we are using (the Wilcoxon rank sum test) were met by our two groups of players (international and US born). **For the Wilcoxon rank sum test, our independent, categorical variable is nationality (US vs International), and our dependent, quantitative variable is field goal percentage.**
+
+## Methods
+
+To evaluate the field goal percentage between international and US-born players we will use the Wilcoxon rank sum test. This test evaluates the difference in medians between two distributions. We can use it to see if there is a significant difference in the field goal percentage between international and US-born players. If the median of one group is greater with statistical significance, we can assume that the group as a whole has a better field goal percentage. We chose this test instead of a t-test because the distribution of the two groups does not appear to be normal. The Wilcoxon rank-sum test works by combining both populations and ranking all the observations. Then, the sum of ranks for each group are compared and adjusted for sample size of each group. If the null hypothesis is true(the medians are equal) then the summed ranks from each group should be equal (Panopto). In our case we chose an alternative hypothesis that the international born median is greater than US born players in order to better answer our research question. The necessary assumptions are that the two distributions are independent and have the same shape (Panopto). Looking at Figure 1 and Figure 2, histograms of the two field goal percentages, both are unimodal, peaking around 0.45, and roughly symmetrical. These two populations are also independent as they are all observations of individual players and aren’t related to each other. Because these assumptions are met we can use the Wilcoxon rank sum test to evaluate a difference in medians.
+
+```{r}
+us_graph = ggplot(data=us_born, aes(x=FG.)) + geom_histogram() + labs(x="Field Goal %(FG%)",y="count",title="Figure 1: US Born FG%") + theme_minimal()
+international_graph = ggplot(data=non_us, aes(x=FG.)) + geom_histogram() + labs(x="Field Goal %(FG%)",y="count",title="Figure 2: International FG%") + theme_minimal()
+grid.arrange(us_graph, international_graph, ncol = 2)
+```
+
+## Results
+
+```{r}
+wilcox.test(non_us$FG., us_born$FG.,alternative="greater")
+```
+
+Because our alternative hypothesis is the international median is greater than the US born median, alternative="greater" is used in the function.
+
+A very low p-value, less than any reasonable significance level, suggests that the null hypothesis should be rejected and the alternative is true.
+
+## Conclusion
+
+Based on the results of the Wilcoxon rank sum test, which we deemed appropriate given the similar distributional shapes and independence of the groups, we found strong statistical evidence that international players hold a higher median field goal percentage than U.S. born players. The extremely small p-value allowed us to reject the null hypothesis and conclude that this difference is unlikely to be due to random chance. Possible limitations for this test include the fact that the two population distribution shapes are only roughly equal, which is not exact. In addition, the Wilcoxon rank-sum test is less powerful than a two-sample t-test with comparable parameters (assuming all assumptions are met), and the use of population median as our measure of center is less accurate than the mean in the absence of large outliers.
+
+There are several possible reasons why the average median field goal percentage of international NBA players are higher than that of U.S. born players. One such explanation may be that the comparatively small population of international players in the NBA creates stronger competitive pressure among prospective players. Because fewer roster spots are available to players coming from outside the U.S., international prospects face a higher threshold for entry into the league. This increase in selection pressure likely filters out all but the most skilled international players, especially those who have demonstrated strong scoring abilities. As a result, the average international player who does make it into the NBA exhibits a higher overall skill level, reflected in our data through a higher average median field goal percentage.
+
+Taken together, our statistical evidence and reasoning suggests that the differences we observe are not merely numerical differences that could be explained by random chance. Instead, it is tied to deeper reasons in talent pipelines and international competition. While American players represent a much larger and dominant portion of the NBA roster, their international counterparts appear more selectively filtered, producing a group of players who, on average, exhibit slightly higher shooting efficiency.
+
+\newpage
+
+## References
+
+### Methods
+
+Panopto. (2015). Panopto. https://uva.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=d6601820-564b-4ac7-b4b6-b340013dd10d
+
+### Data
+
+Basketball Reference. (2024). *2024-25 NBA Player Stats: Per Game \| Basketball-Reference.com*. Basketball-Reference.com. https://www.basketball-reference.com/leagues/NBA_2025_per_game.html
+
+NBA. (2023, October 24). *NBA rosters feature record 125 international players from 40 countries*. NBA.com. https://www.nba.com/news/nba-international-players-2023-24
+
+ESPN. (2024). \*NBA Draft 2024. ESPN.com. https://www.espn.com/nba/draft/rounds/\_/round/2?season=2024
